@@ -142,14 +142,15 @@
     .hud-controls {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .score-pill {
       background: rgba(255, 255, 255, 0.12);
       border: 2px solid rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(8px);
-      padding: 10px 22px;
+      padding: 8px 18px;
       border-radius: 50px;
       display: flex;
       align-items: center;
@@ -158,7 +159,7 @@
     }
 
     .score-label {
-      font-size: 13px;
+      font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 1px;
       color: #ddd6fe;
@@ -167,9 +168,17 @@
 
     .score-value {
       font-family: 'Fredoka', sans-serif;
-      font-size: 26px;
+      font-size: 24px;
       color: #fde047;
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .time-value {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 22px;
+      color: #67e8f9;
+      min-width: 56px;
+      text-align: center;
     }
 
     .score-value.bump {
@@ -686,6 +695,97 @@
       transform: translateY(2px);
     }
 
+    /* Final Summary Modal */
+    .summary-modal {
+      background: linear-gradient(160deg, #2e1b5b, #1d103c);
+      border: 3px solid rgba(253, 224, 71, 0.45);
+      border-radius: 28px;
+      width: 100%;
+      max-width: 520px;
+      padding: 34px 28px;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+      animation: popUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .trophy-icon {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1e1b4b;
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+      box-shadow: 0 8px 0 #b45309, 0 14px 30px rgba(245, 158, 11, 0.4);
+      transform: rotate(-3deg);
+    }
+
+    .summary-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 34px;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .summary-subtitle {
+      font-size: 15px;
+      font-weight: 700;
+      color: #c4b5fd;
+      margin-bottom: 24px;
+    }
+
+    .summary-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    @media (max-width: 480px) {
+      .summary-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 16px 10px;
+    }
+
+    .stat-card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #ddd6fe;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .stat-card-val {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 28px;
+      color: #fde047;
+    }
+
+    .stat-card-val.time-col {
+      color: #67e8f9;
+    }
+
+    .stat-card-val.acc-col {
+      color: #34d399;
+    }
+
+    .stat-card-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #a5b4fc;
+      margin-top: 2px;
+    }
+
     .feedback-overlay {
       position: fixed;
       inset: 0;
@@ -780,6 +880,10 @@
 
     <div class="hud-controls">
       <div class="score-pill">
+        <span class="score-label">Time</span>
+        <span class="time-value" id="hudElapsedTime">00:00</span>
+      </div>
+      <div class="score-pill">
         <span class="score-label">Total Score</span>
         <span class="score-value" id="totalScore">0</span>
       </div>
@@ -798,6 +902,7 @@
     <div class="cards-grid" id="cardsGrid"></div>
   </main>
 
+  <!-- Question Modal -->
   <div class="modal-backdrop" id="questionModal">
     <div class="question-modal">
       <div class="modal-top-bar">
@@ -824,6 +929,35 @@
         <button class="primary-action-btn" id="showAnswerBtn">👁 Show Answer</button>
         <button class="primary-action-btn next-mode" id="nextCardBtn">Next Card →</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Final Summary Modal -->
+  <div class="modal-backdrop" id="summaryModal">
+    <div class="summary-modal">
+      <div class="trophy-icon">🏆</div>
+      <h2 class="summary-title">Quiz Complete!</h2>
+      <p class="summary-subtitle">All 9 cards have been answered. Here is your final result:</p>
+
+      <div class="summary-stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-label">Total Score</div>
+          <div class="stat-card-val" id="finalScoreVal">0</div>
+          <div class="stat-card-sub">out of 90 pts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Total Time</div>
+          <div class="stat-card-val time-col" id="finalTimeVal">00:00</div>
+          <div class="stat-card-sub" id="finalTimeSub">0 seconds</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Correct</div>
+          <div class="stat-card-val acc-col" id="finalCorrectVal">0/9</div>
+          <div class="stat-card-sub" id="finalAccuracySub">0% accuracy</div>
+        </div>
+      </div>
+
+      <button class="primary-action-btn" id="playAgainBtn" style="display: inline-block;">↻ Play Again</button>
     </div>
   </div>
 
@@ -979,6 +1113,37 @@
     let timeLeft = 15;
     let soundEnabled = true;
 
+    // Total game elapsed time tracking
+    let gameStartTime = null;
+    let gameElapsedSeconds = 0;
+    let gameClockInterval = null;
+
+    function formatDuration(sec) {
+      const mins = Math.floor(sec / 60);
+      const remSecs = sec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(remSecs).padStart(2, '0')}`;
+    }
+
+    function startGameClockIfNeeded() {
+      if (gameStartTime !== null) return;
+      gameStartTime = Date.now();
+      gameClockInterval = setInterval(() => {
+        gameElapsedSeconds = Math.floor((Date.now() - gameStartTime) / 1000);
+        hudElapsedTimeEl.textContent = formatDuration(gameElapsedSeconds);
+      }, 250);
+    }
+
+    function stopGameClock() {
+      if (gameClockInterval) {
+        clearInterval(gameClockInterval);
+        gameClockInterval = null;
+      }
+      if (gameStartTime !== null) {
+        gameElapsedSeconds = Math.max(1, Math.floor((Date.now() - gameStartTime) / 1000));
+        hudElapsedTimeEl.textContent = formatDuration(gameElapsedSeconds);
+      }
+    }
+
     const AudioEngine = (() => {
       let ctx = null;
 
@@ -1069,6 +1234,7 @@
 
     const cardsGrid = document.getElementById('cardsGrid');
     const totalScoreEl = document.getElementById('totalScore');
+    const hudElapsedTimeEl = document.getElementById('hudElapsedTime');
     const soundToggleBtn = document.getElementById('soundToggleBtn');
     const resetGameBtn = document.getElementById('resetGameBtn');
 
@@ -1084,6 +1250,14 @@
     const waitingHint = document.getElementById('waitingHint');
     const showAnswerBtn = document.getElementById('showAnswerBtn');
     const nextCardBtn = document.getElementById('nextCardBtn');
+
+    const summaryModal = document.getElementById('summaryModal');
+    const finalScoreVal = document.getElementById('finalScoreVal');
+    const finalTimeVal = document.getElementById('finalTimeVal');
+    const finalTimeSub = document.getElementById('finalTimeSub');
+    const finalCorrectVal = document.getElementById('finalCorrectVal');
+    const finalAccuracySub = document.getElementById('finalAccuracySub');
+    const playAgainBtn = document.getElementById('playAgainBtn');
 
     const feedbackOverlay = document.getElementById('feedbackOverlay');
     const feedbackIcon = document.getElementById('feedbackIcon');
@@ -1129,6 +1303,7 @@
     }
 
     function openQuestion(item) {
+      startGameClockIfNeeded();
       activeQuestion = item;
       answerResolved = false;
       AudioEngine.cardSelect();
@@ -1207,7 +1382,6 @@
       const isCorrect = selectedIdx !== null && selectedIdx === activeQuestion.correctIndex;
       const earned = isCorrect ? activeQuestion.points : 0;
 
-      // Update score & card status immediately
       totalScore += earned;
       completedCards[activeQuestion.id] = { isCorrect, earned };
 
@@ -1218,7 +1392,6 @@
         totalScoreEl.classList.add('bump');
       }
 
-      // Highlight options
       const tiles = optionsGrid.querySelectorAll('.option-tile');
       tiles.forEach((tile, idx) => {
         tile.classList.add('locked');
@@ -1241,7 +1414,14 @@
         }
       });
 
-      // Show instant status banner & Next Card button
+      const isAllFinished = Object.keys(completedCards).length === QUIZ_DATA.length;
+      if (isAllFinished) {
+        stopGameClock();
+        nextCardBtn.textContent = 'View Final Results 🏆';
+      } else {
+        nextCardBtn.textContent = 'Next Card →';
+      }
+
       if (selectedIdx === null) {
         resultBanner.textContent = `Answer: ${activeQuestion.keyNote} (+0 pts)`;
         resultBanner.className = 'result-banner visible';
@@ -1265,6 +1445,22 @@
       renderBoard();
     }
 
+    function showFinalSummary() {
+      const totalCards = QUIZ_DATA.length;
+      const correctCount = Object.values(completedCards).filter(c => c.isCorrect).length;
+      const accuracy = Math.round((correctCount / totalCards) * 100);
+
+      finalScoreVal.textContent = totalScore;
+      finalTimeVal.textContent = formatDuration(gameElapsedSeconds);
+      finalTimeSub.textContent = `${gameElapsedSeconds} sec total`;
+      finalCorrectVal.textContent = `${correctCount}/${totalCards}`;
+      finalAccuracySub.textContent = `${accuracy}% accuracy`;
+
+      summaryModal.classList.add('active');
+      AudioEngine.celebrate();
+      launchConfetti();
+    }
+
     showAnswerBtn.addEventListener('click', () => {
       resolveQuestion(null);
     });
@@ -1272,6 +1468,10 @@
     nextCardBtn.addEventListener('click', () => {
       questionModal.classList.remove('active');
       activeQuestion = null;
+
+      if (Object.keys(completedCards).length === QUIZ_DATA.length) {
+        showFinalSummary();
+      }
     });
 
     function triggerFeedbackOverlay(isSuccess, labelText) {
@@ -1343,21 +1543,31 @@
       animate();
     }
 
-    soundToggleBtn.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundToggleBtn.textContent = soundEnabled ? '🔊 Sound On' : '🔇 Muted';
-    });
-
-    resetGameBtn.addEventListener('click', () => {
+    function resetFullGame() {
       clearInterval(timerInterval);
+      clearInterval(gameClockInterval);
+      gameClockInterval = null;
+      gameStartTime = null;
+      gameElapsedSeconds = 0;
+      hudElapsedTimeEl.textContent = '00:00';
+
       totalScore = 0;
       completedCards = {};
       activeQuestion = null;
       answerResolved = false;
       totalScoreEl.textContent = '0';
       questionModal.classList.remove('active');
+      summaryModal.classList.remove('active');
       renderBoard();
+    }
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? '🔊 Sound On' : '🔇 Muted';
     });
+
+    resetGameBtn.addEventListener('click', resetFullGame);
+    playAgainBtn.addEventListener('click', resetFullGame);
 
     renderBoard();
   </script>
