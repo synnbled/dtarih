@@ -143,6 +143,7 @@
       display: flex;
       align-items: center;
       gap: 14px;
+      flex-wrap: wrap;
     }
 
     .score-pill {
@@ -622,7 +623,7 @@
       border-radius: 14px;
       padding: 12px 18px;
       margin-bottom: 18px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: #a7f3d0;
       text-align: center;
@@ -683,6 +684,113 @@
     }
 
     .primary-action-btn:active {
+      transform: translateY(2px);
+    }
+
+    /* Final Summary Modal */
+    .summary-modal {
+      background: linear-gradient(160deg, #2e1a5e, #1b1035);
+      border: 3px solid rgba(253, 224, 71, 0.4);
+      border-radius: 28px;
+      width: 100%;
+      max-width: 520px;
+      padding: 34px 28px;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+      animation: popUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .trophy-icon {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1e1b4b;
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+      box-shadow: 0 8px 0 #b45309;
+    }
+
+    .summary-modal h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 32px;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .summary-subtitle {
+      font-size: 15px;
+      color: #c4b5fd;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 16px 12px;
+    }
+
+    .stat-card.full-span {
+      grid-column: span 2;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #cbd5e1;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 30px;
+      color: #fde047;
+    }
+
+    .stat-value.time-val {
+      color: #38bdf8;
+    }
+
+    .stat-value.acc-val {
+      color: #34d399;
+      font-size: 24px;
+    }
+
+    .play-again-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: none;
+      padding: 16px 28px;
+      border-radius: 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #047857, 0 10px 25px rgba(16, 185, 129, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    .play-again-btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .play-again-btn:active {
       transform: translateY(2px);
     }
 
@@ -783,6 +891,10 @@
         <span class="score-label">Total Score</span>
         <span class="score-value" id="totalScore">0</span>
       </div>
+      <div class="score-pill">
+        <span class="score-label">Time</span>
+        <span class="score-value" id="elapsedHud" style="color: #38bdf8; font-size: 22px;">00:00</span>
+      </div>
       <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound">🔊 Sound On</button>
       <button class="icon-btn" id="resetGameBtn" title="Reset Board">↻ Reset</button>
     </div>
@@ -798,6 +910,7 @@
     <div class="cards-grid" id="cardsGrid"></div>
   </main>
 
+  <!-- Question Modal -->
   <div class="modal-backdrop" id="questionModal">
     <div class="question-modal">
       <div class="modal-top-bar">
@@ -827,6 +940,33 @@
     </div>
   </div>
 
+  <!-- Final Summary Modal -->
+  <div class="modal-backdrop" id="summaryModal">
+    <div class="summary-modal">
+      <div class="trophy-icon">🏆</div>
+      <h2>Quiz Completed!</h2>
+      <p class="summary-subtitle">All 9 cards have been answered</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Score</div>
+          <div class="stat-value" id="finalScoreText">0 / 90</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Time Taken</div>
+          <div class="stat-value time-val" id="finalTimeText">00:00</div>
+        </div>
+        <div class="stat-card full-span">
+          <div class="stat-label">Correct Answers</div>
+          <div class="stat-value acc-val" id="finalAccuracyText">0 / 9</div>
+        </div>
+      </div>
+
+      <button class="play-again-btn" id="playAgainBtn">↻ Play Again</button>
+    </div>
+  </div>
+
+  <!-- Feedback Overlay -->
   <div class="feedback-overlay" id="feedbackOverlay">
     <div class="feedback-icon-circle" id="feedbackIcon"></div>
     <div class="feedback-label" id="feedbackText"></div>
@@ -839,137 +979,139 @@
         tier: 'easy',
         tierLabel: 'Easy',
         points: 5,
-        question: '1962 жылы мемлекет қандай азық-түлік түрлерінің бөлшек сауда бағасын көтерді?',
+        question: '1983 жылы КСРО жетекшісі Юрий Андроповқа хат жазып, кейін КСРО-ға келген американдық мектеп оқушысы кім?',
         options: [
-          'А) Нан мен картоптың',
-          'Б) Майдың, еттің және басқа да азық-түліктердің',
-          'С) Қант пен шайдың',
-          'D) Балық пен көкөністердің'
+          'А) Катя Лычева',
+          'Ә) Саманта Смит',
+          'Б) Маргарет Тэтчер',
+          'В) Кондолиза Райс'
         ],
         correctIndex: 1,
-        keyNote: '1 — Б'
+        keyNote: '1 — Ә (Саманта Смит 1982 жылы хат жазып, 1983 жылдың шілдесінде КСРО-ға келген).'
       },
       {
         id: 2,
         tier: 'easy',
         tierLabel: 'Easy',
         points: 5,
-        question: 'Н.С. Хрущев орнынан алынғаннан кейін ел басшылығына кім келді?',
+        question: '1979 жылдың желтоқсанында кеңестік әскер қай елге енгізілді?',
         options: [
-          'А) А.Н. Косыгин',
-          'Б) М.С. Горбачев',
-          'С) Л.И. Брежнев',
-          'D) Ю.В. Андропов'
+          'А) Иранға',
+          'Ә) Никарагуаға',
+          'Б) Ауғанстанға',
+          'В) Ливанға'
         ],
         correctIndex: 2,
-        keyNote: '2 — С'
+        keyNote: '2 — Б (1979 жылғы желтоқсанда Ауғанстанға кеңестік әскер енгізілді).'
       },
       {
         id: 3,
         tier: 'easy',
         tierLabel: 'Easy',
         points: 5,
-        question: '1965 жылғы қыркүйекте бастау туралы шешім қабылданған экономикалық реформа қалай аталды?',
+        question: '1987 жылдың желтоқсанында Вашингтонда орта және шағын қашықтықтағы зымырандарды қысқарту туралы келісімшартқа қол қойған басшылар кімдер?',
         options: [
-          'А) Тың игеру реформасы',
-          'Б) «Косыгин реформасы»',
-          'С) Совнархоз реформасы',
-          'D) «Қайта құру» реформасы'
+          'А) Л. Брежнев пен Р. Никсон',
+          'Ә) Ю. Андропов пен Дж. Картер',
+          'Б) М. Горбачев пен Р. Рейган',
+          'В) М. Горбачев пен Дж. Буш'
         ],
-        correctIndex: 1,
-        keyNote: '3 — Б'
+        correctIndex: 2,
+        keyNote: '3 — Б (1987 жылғы желтоқсанда Вашингтонда М. Горбачев пен Р. Рейган ОҚЗ және ШҚЗ келісімшартына қол қойды).'
       },
       {
         id: 4,
         tier: 'medium',
         tierLabel: 'Medium',
         points: 10,
-        question: '1963 жылдың күзінде нан тапшылығын жою үшін мемлекет не істеуге мәжбүр болды?',
+        question: 'Р. Рейган 1983 жылдың наурызында ұсынған «Стратегиялық қорғаныс бастамасы» (СҚБ) халық арасында қандай атаумен танымал болды?',
         options: [
-          'А) Астықты шетелдерден жедел сатып алуға',
-          'Б) Нан сатуды толығымен тоқтатуға',
-          'С) Барлық астықты тек Мәскеуге жіберуге',
-          'D) Астық экспортын үш есе арттыруға'
+          'А) «Темір қалқан»',
+          'Ә) «Жұлдызды соғыс»',
+          'Б) «Ашық аспан»',
+          'В) «Ядролық тежеу»'
         ],
-        correctIndex: 0,
-        keyNote: '4 — А'
+        correctIndex: 1,
+        keyNote: '4 — Ә (1983 жылғы наурызда ұсынылған СҚБ «Жұлдызды соғыс» деп аталды).'
       },
       {
         id: 5,
         tier: 'medium',
         tierLabel: 'Medium',
         points: 10,
-        question: '1962 жылғы қараша пленумынан кейін өнеркәсіпті басқарудағы «қос билік» неден көрінді?',
+        question: '1988–1989 жылдары Шығыс Еуропаның көптеген елдерінде саяси режимнің бейбіт әрі ауыртпалықсыз өзгеруі тарихта қалай аталды?',
         options: [
-          'А) Партия және комсомол комитеттерінің тең құқықтығынан',
-          'Б) Совнархоздар мен салалық мемлекеттік комитеттердің өкілеттіктері мен базалары үшін бәсекелесуінен',
-          'С) Министрліктер мен банктердің бірігуінен',
-          'D) Әскери және азаматтық зауыттардың бөлінуінен'
+          'А) «Қайта құру» толқыны',
+          'Ә) «Барқыт революциялар»',
+          'Б) «Прага көктемі»',
+          'В) «Еуропалық ымыра»'
         ],
         correctIndex: 1,
-        keyNote: '5 — Б'
+        keyNote: '5 — Ә (Румыниядан басқа көптеген Шығыс Еуропа елдерінде режимнің бейбіт өзгеруі «барқыт революциялар» аталды).'
       },
       {
         id: 6,
         tier: 'medium',
         tierLabel: 'Medium',
         points: 10,
-        question: 'Төмендегілердің қайсысы «Косыгин реформасының» мәніне жатпайды?',
+        question: 'Германияның бірігуіне қатысты қай хронологиялық тізбек дұрыс?',
         options: [
-          'А) Жоспарлы көрсеткіштерді қысқарту',
-          'Б) Кәсіпорындарда материалдық ынталандыру қорларын құру',
-          'С) Өнеркәсіптік құрылысты тек қайтарымсыз дотациямен қаржыландыру',
-          'D) Жоспарларды кәсіпорындардың келісімінсіз өзгертуге жол бермеу'
+          'А) 1989 ж. қазанда бірікті → 1990 ж. 9 қарашада «Берлин қабырғасы» қиратылды',
+          'Ә) 1989 ж. 9 қарашада шекара ашылып, қабырға қиратылды → 1990 ж. қазанда ГФР мен ГДР бірікті',
+          'Б) 1988 ж. «Берлин қабырғасы» қиратылды → 1989 ж. қыркүйекте ел бірікті',
+          'В) 1990 ж. 9 қарашада бірікті → 1991 ж. қазанда қабырға қиратылды'
         ],
-        correctIndex: 2,
-        keyNote: '6 — С'
+        correctIndex: 1,
+        keyNote: '6 — Ә (1989 ж. 9 қарашада шекара ашылып, «Берлин қабырғасы» қиратылды; 1990 ж. қазанда ГФР мен ГДР бірікті).'
       },
       {
         id: 7,
         tier: 'hard',
         tierLabel: 'Hard',
         points: 15,
-        question: 'Неліктен 1965 жылғы реформа іс жүзінде әрекет етуін тоқтатып, 70-жылдардың басына қарай мәні бұрмаланды?',
+        question: '«Жаңа саяси ойлау» тұжырымдамасына сәйкес, КСРО сыртқы саясатта қауіпсіздікті қамтамасыз етудің негізгі жолын неден көрді?',
         options: [
-          'А) Шетелдік инвестициялардың толық тоқтатылуынан',
-          'Б) Саяси саладағы демократияландырудың тұқыртылуынан, аппараттың сталиндік үлгіде қалуынан және реформаның дәйексіздігінен',
-          'С) Ауыл шаруашылығының толық жойылуынан',
-          'D) 1968 жылғы ақша реформасының сәтсіздігінен'
+          'А) Ядролық арсеналды тепе-теңдік сақталғанша арттыра беруден',
+          'Ә) Әскери емес, саяси құралдарға сүйеніп, бейбітшілік пен ынтымақтастықты дамытудан',
+          'Б) Тек Варшава Шарты Ұйымы (ВШҰ) шеңберінде оқшауланудан',
+          'В) Үшінші әлем елдеріне әскери араласуды күшейтуден'
         ],
         correctIndex: 1,
-        keyNote: '7 — Б'
+        keyNote: '7 — Ә (Жаңа саяси ойлау бойынша қауіпсіздікке әскери емес, саяси құралдар қажет болды).'
       },
       {
         id: 8,
         tier: 'hard',
         tierLabel: 'Hard',
         points: 15,
-        question: 'Тоқырау кезеңінде экономикалық тұрақтылықты ұстап тұруға қандай фактор көмектесті және ол кейін қандай тәуекел тудырды?',
+        question: '1990 жылы қол қойылған Еуропаның қарапайым қарулы күштері (ЕҚҚК) туралы келісімшарттың тарихи мәні неде?',
         options: [
-          'А) Алтын өндірудің артуы; алтын қорының таусылуы',
-          'Б) Батыс Сібір мұнайын игеру және экспорттау; кейін мұнай бағасы құлдырағанда экономиканың ауыр күйзеліске түсуі',
-          'С) Жеңіл өнеркәсіп өнімдерін экспорттау; фабрикалардың жабылуы',
-          'D) Шетелдік қарыздарды өтеу; валюта тапшылығы'
+          'А) Ядролық қаруды толық жоюды міндеттеді',
+          'Ә) ВШҰ мен НАТО-ның Атлантикадан Оралға дейінгі әскерін едәуір азайтып, Еуропадағы қақтығыстың аяқталғанын білдірді',
+          'Б) Германияны бейтарап аймақ деп жариялады',
+          'В) АҚШ пен КСРО арасындағы экономикалық санкцияларды күшейтті'
         ],
         correctIndex: 1,
-        keyNote: '8 — Б'
+        keyNote: '8 — Ә (ЕҚҚК келісімшарты ВШҰ мен НАТО-ның Атлантикадан Оралға дейінгі әскерін азайтып, Еуропадағы қақтығыстың аяқталғанын көрсетті).'
       },
       {
         id: 9,
         tier: 'hard',
         tierLabel: 'Hard',
         points: 15,
-        question: '1968 жылы Л.И. Брежнев ұстанған «шектеулі егемендік» доктринасы қандай оқиғамен байланысты?',
+        question: 'Мәтіндегі пайымдауға сүйенсек, 1980-жылдардың екінші жартысында КСРО-ның бірқатар мәселеде келісімге келуге мәжбүр болуына не әсер етті?',
         options: [
-          'А) Варшава Шарты әскерлерінің Чехословакияға кіргізілуімен («Дунай» операциясы)',
-          'Б) Кеңес әскерлерінің Польшаға енгізілуімен',
-          'С) АҚШ-пен стратегиялық қаруды шектеу шартына қол қойылуымен',
-          'D) КСРО-ның БҰҰ-дан шығуымен'
+          'А) Тек Батыс Еуропа елдерінің әскери қысымы',
+          'Ә) 1980-жылдардың бірінші жартысындағы биполярлық қарсыласудан экономикалық жағынан әлсіреуі',
+          'Б) АҚШ-тың ядролық қарудан біржақты бас тартуы',
+          'В) БҰҰ-ның қаржылық көмекті тоқтатуы'
         ],
-        correctIndex: 0,
-        keyNote: '9 — А'
+        correctIndex: 1,
+        keyNote: '9 — Ә (Биполярлық қарсыласу нәтижесінде КСРО экономикалық жағынан әлсіреп, АҚШ-пен тең дәрежеде жарыса алмады).'
       }
     ];
+
+    const MAX_SCORE = QUIZ_DATA.reduce((sum, q) => sum + q.points, 0);
 
     let totalScore = 0;
     let completedCards = {};
@@ -978,6 +1120,35 @@
     let timerInterval = null;
     let timeLeft = 15;
     let soundEnabled = true;
+
+    // Overall quiz stopwatch state
+    let quizStartTime = null;
+    let elapsedInterval = null;
+    let finalElapsedSeconds = 0;
+
+    function formatDuration(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function startQuizStopwatch() {
+      if (quizStartTime !== null) return;
+      quizStartTime = Date.now();
+      elapsedInterval = setInterval(() => {
+        const secs = Math.floor((Date.now() - quizStartTime) / 1000);
+        elapsedHud.textContent = formatDuration(secs);
+      }, 500);
+    }
+
+    function stopQuizStopwatch() {
+      if (quizStartTime === null) return 0;
+      finalElapsedSeconds = Math.floor((Date.now() - quizStartTime) / 1000);
+      clearInterval(elapsedInterval);
+      elapsedInterval = null;
+      elapsedHud.textContent = formatDuration(finalElapsedSeconds);
+      return finalElapsedSeconds;
+    }
 
     const AudioEngine = (() => {
       let ctx = null;
@@ -1069,6 +1240,7 @@
 
     const cardsGrid = document.getElementById('cardsGrid');
     const totalScoreEl = document.getElementById('totalScore');
+    const elapsedHud = document.getElementById('elapsedHud');
     const soundToggleBtn = document.getElementById('soundToggleBtn');
     const resetGameBtn = document.getElementById('resetGameBtn');
 
@@ -1084,6 +1256,12 @@
     const waitingHint = document.getElementById('waitingHint');
     const showAnswerBtn = document.getElementById('showAnswerBtn');
     const nextCardBtn = document.getElementById('nextCardBtn');
+
+    const summaryModal = document.getElementById('summaryModal');
+    const finalScoreText = document.getElementById('finalScoreText');
+    const finalTimeText = document.getElementById('finalTimeText');
+    const finalAccuracyText = document.getElementById('finalAccuracyText');
+    const playAgainBtn = document.getElementById('playAgainBtn');
 
     const feedbackOverlay = document.getElementById('feedbackOverlay');
     const feedbackIcon = document.getElementById('feedbackIcon');
@@ -1129,6 +1307,7 @@
     }
 
     function openQuestion(item) {
+      startQuizStopwatch();
       activeQuestion = item;
       answerResolved = false;
       AudioEngine.cardSelect();
@@ -1207,7 +1386,6 @@
       const isCorrect = selectedIdx !== null && selectedIdx === activeQuestion.correctIndex;
       const earned = isCorrect ? activeQuestion.points : 0;
 
-      // Update score & card status immediately
       totalScore += earned;
       completedCards[activeQuestion.id] = { isCorrect, earned };
 
@@ -1218,7 +1396,6 @@
         totalScoreEl.classList.add('bump');
       }
 
-      // Highlight options
       const tiles = optionsGrid.querySelectorAll('.option-tile');
       tiles.forEach((tile, idx) => {
         tile.classList.add('locked');
@@ -1241,7 +1418,6 @@
         }
       });
 
-      // Show instant status banner & Next Card button
       if (selectedIdx === null) {
         resultBanner.textContent = `Answer: ${activeQuestion.keyNote} (+0 pts)`;
         resultBanner.className = 'result-banner visible';
@@ -1259,6 +1435,9 @@
         triggerFeedbackOverlay(false, 'Wrong Answer!');
       }
 
+      const isLastCard = Object.keys(completedCards).length === QUIZ_DATA.length;
+      nextCardBtn.textContent = isLastCard ? 'Finish Quiz 🏆' : 'Next Card →';
+
       waitingHint.style.display = 'none';
       showAnswerBtn.style.display = 'none';
       nextCardBtn.style.display = 'inline-block';
@@ -1272,7 +1451,43 @@
     nextCardBtn.addEventListener('click', () => {
       questionModal.classList.remove('active');
       activeQuestion = null;
+
+      if (Object.keys(completedCards).length === QUIZ_DATA.length) {
+        showFinalSummary();
+      }
     });
+
+    function showFinalSummary() {
+      const totalSeconds = stopQuizStopwatch();
+      const correctCount = Object.values(completedCards).filter(c => c.isCorrect).length;
+
+      finalScoreText.textContent = `${totalScore} / ${MAX_SCORE}`;
+      finalTimeText.textContent = formatDuration(totalSeconds);
+      finalAccuracyText.textContent = `${correctCount} / ${QUIZ_DATA.length}`;
+
+      summaryModal.classList.add('active');
+      AudioEngine.celebrate();
+      launchConfetti();
+    }
+
+    function resetFullQuiz() {
+      clearInterval(timerInterval);
+      clearInterval(elapsedInterval);
+      quizStartTime = null;
+      elapsedInterval = null;
+      finalElapsedSeconds = 0;
+
+      totalScore = 0;
+      completedCards = {};
+      activeQuestion = null;
+      answerResolved = false;
+
+      totalScoreEl.textContent = '0';
+      elapsedHud.textContent = '00:00';
+      questionModal.classList.remove('active');
+      summaryModal.classList.remove('active');
+      renderBoard();
+    }
 
     function triggerFeedbackOverlay(isSuccess, labelText) {
       feedbackOverlay.className = 'feedback-overlay active ' + (isSuccess ? 'is-correct' : 'is-wrong');
@@ -1348,16 +1563,8 @@
       soundToggleBtn.textContent = soundEnabled ? '🔊 Sound On' : '🔇 Muted';
     });
 
-    resetGameBtn.addEventListener('click', () => {
-      clearInterval(timerInterval);
-      totalScore = 0;
-      completedCards = {};
-      activeQuestion = null;
-      answerResolved = false;
-      totalScoreEl.textContent = '0';
-      questionModal.classList.remove('active');
-      renderBoard();
-    });
+    resetGameBtn.addEventListener('click', resetFullQuiz);
+    playAgainBtn.addEventListener('click', resetFullQuiz);
 
     renderBoard();
   </script>
